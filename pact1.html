@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediCore Pro | Admin Yash Soni</title>
+    
+    <!-- Google Fonts & FontAwesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --sidebar: #1e293b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: #f1f5f9; display: flex; color: #1e293b; min-height: 100vh; }
+
+        /* Sidebar Navigation */
+        aside {
+            width: 280px; background: var(--sidebar); height: 100vh;
+            position: sticky; top: 0; padding: 2rem; display: flex; flex-direction: column;
+        }
+
+        .logo { color: #60a5fa; font-size: 1.6rem; font-weight: 800; margin-bottom: 2.5rem; display: flex; align-items: center; gap: 12px; }
+        
+        .nav-links { list-style: none; flex-grow: 1; }
+        .nav-btn {
+            width: 100%; padding: 14px; border: none; background: none; color: #94a3b8;
+            display: flex; align-items: center; gap: 12px; cursor: pointer; border-radius: 12px;
+            margin-bottom: 8px; transition: 0.3s; font-weight: 600; font-size: 0.95rem; text-align: left;
+        }
+        .nav-btn.active, .nav-btn:hover { background: var(--primary); color: white; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3); }
+
+        /* Main Content */
+        main { flex-grow: 1; padding: 2.5rem; max-width: 1400px; margin: 0 auto; width: 100%; }
+
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2.5rem; }
+        .user-tag { background: white; padding: 10px 20px; border-radius: 50px; display: flex; align-items: center; gap: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+
+        /* Stats Cards */
+        .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-bottom: 2.5rem; }
+        .stat-card { background: white; padding: 1.8rem; border-radius: 24px; box-shadow: 0 4px 6px rgba(0,0,0,0.02); border-left: 5px solid var(--primary); }
+        .stat-card h3 { font-size: 2rem; color: #0f172a; }
+        .stat-card p { font-size: 0.75rem; color: #64748b; font-weight: 800; text-transform: uppercase; }
+
+        /* Panels */
+        .glass-panel {
+            background: white; padding: 2.5rem; border-radius: 28px; box-shadow: 0 15px 30px -5px rgba(0,0,0,0.05);
+            margin-bottom: 2.5rem; border: 1px solid #fff;
+        }
+
+        .tab-section { display: none; }
+        .tab-section.active { display: block; animation: fadeInUp 0.4s ease; }
+
+        /* Form */
+        .form-row { display: grid; grid-template-columns: 2fr 1.5fr 1fr 1fr; gap: 1rem; margin-top: 1.5rem; align-items: end; }
+        input, select { padding: 14px; border: 1.5px solid #e2e8f0; border-radius: 12px; outline: none; background: #f8fafc; font-size: 0.95rem; }
+        input:focus { border-color: var(--primary); background: white; box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1); }
+        .btn-confirm { background: var(--primary); color: white; border: none; padding: 14px; border-radius: 12px; cursor: pointer; font-weight: 700; transition: 0.3s; }
+
+        /* Table */
+        .table-box { background: white; border-radius: 24px; overflow: hidden; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.05); border: 1px solid #e2e8f0; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8fafc; padding: 18px; text-align: left; font-size: 0.75rem; color: #94a3b8; text-transform: uppercase; }
+        td { padding: 18px; border-bottom: 1px solid #f1f5f9; font-size: 0.95rem; }
+        
+        .status-pill { padding: 6px 14px; border-radius: 50px; font-size: 0.75rem; font-weight: 700; background: #dcfce7; color: #166534; }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; }
+        .badge-success { background: #dcfce7; color: #166534; }
+        .badge-warning { background: #fef3c7; color: #92400e; }
+        .badge-danger { background: #fee2e2; color: #991b1b; }
+
+        .search-bar { padding: 14px; width: 100%; border: 1.5px solid #e2e8f0; border-radius: 12px; margin-bottom: 1.5rem; outline: none; }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <aside>
+        <div class="logo"><i class="fas fa-hand-holding-medical"></i> MediCore</div>
+        <nav class="nav-links">
+            <button class="nav-btn active" onclick="showTab(event, 'dashboard')"><i class="fas fa-chart-pie"></i> Dashboard</button>
+            <button class="nav-btn" onclick="showTab(event, 'pharmacy')"><i class="fas fa-pills"></i> Pharmacy Inventory</button>
+            <button class="nav-btn" onclick="showTab(event, 'settings')"><i class="fas fa-user-gear"></i> Settings</button>
+        </nav>
+        <div style="margin-top: auto; padding-top: 20px; border-top: 1px solid #334155;">
+            <p style="color: #94a3b8; font-size: 0.75rem;">System Administrator</p>
+            <p style="color: white; font-weight: 700;">Yash Soni</p>
+        </div>
+    </aside>
+
+    <main>
+        <header>
+            <div>
+                <h1 id="headerTitle">Hospital Dashboard</h1>
+                <p style="color: #64748b;">Aapka swagat hai, Yash Soni.</p>
+            </div>
+            <div class="user-tag">
+                <div style="text-align: right;">
+                    <p style="font-size: 0.9rem; font-weight: 800;">Yash Soni</p>
+                    <p style="font-size: 0.7rem; color: var(--success); font-weight: 700;">● Online</p>
+                </div>
+                <img src="https://ui-avatars.com/api/?name=Yash+Soni&background=4f46e5&color=fff" style="width: 40px; border-radius: 12px;">
+            </div>
+        </header>
+
+        <!-- DASHBOARD TAB -->
+        <div id="dashboard" class="tab-section active">
+            <div class="stats-row">
+                <div class="stat-card"><h3 id="totalCountDisplay">1,248</h3><p>Total Patients</p></div>
+                <div class="stat-card" style="border-color: #10b981;"><h3>24</h3><p>Available Doctors</p></div>
+                <div class="stat-card" style="border-color: #f59e0b;"><h3>18</h3><p>Waiting Room</p></div>
+                <div class="stat-card" style="border-color: #3b82f6;"><h3>₹85.4k</h3><p>Daily Revenue</p></div>
+            </div>
+
+            <section class="glass-panel">
+                <h2 style="font-size: 1.1rem; font-weight: 700;"><i class="fas fa-plus-circle"></i> New Patient Admission</h2>
+                <form id="patientEntry">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label style="font-size: 0.8rem; font-weight: 700; color: #64748b;">Patient Name</label>
+                            <input type="text" id="pName" placeholder="Full Name" required>
+                        </div>
+                        <div class="input-group">
+                            <label style="font-size: 0.8rem; font-weight: 700; color: #64748b;">Department (Body Part)</label>
+                            <select id="pDept" required>
+                                <option value="">Select Dept</option>
+                                <option value="Cardiology (Heart)">Cardiology (Heart)</option>
+                                <option value="Neurology (Brain)">Neurology (Brain)</option>
+                                <option value="Orthopedics (Bones)">Orthopedics (Bones)</option>
+                                <option value="Pediatrics (Children)">Pediatrics (Children)</option>
+                                <option value="Ophthalmology (Eyes)">Ophthalmology (Eyes)</option>
+                                <option value="ENT (Ear/Nose/Throat)">ENT (Ear/Nose/Throat)</option>
+                                <option value="Dentistry (Teeth)">Dentistry (Teeth)</option>
+                                <option value="Dermatology (Skin)">Dermatology (Skin)</option>
+                                <option value="Gynecology (Women)">Gynecology (Women)</option>
+                                <option value="Psychiatry (Mental)">Psychiatry (Mental)</option>
+                            </select>
+                        </div>
+                        <div class="input-group">
+                            <label style="font-size: 0.8rem; font-weight: 700; color: #64748b;">Entry Date</label>
+                            <input type="date" id="pDate" required>
+                        </div>
+                        <button type="submit" class="btn-confirm">Confirm Add</button>
+                    </div>
+                </form>
+            </section>
+
+            <div class="table-box">
+                <table id="pTable">
+                    <thead>
+                        <tr><th>Patient Identity</th><th>Department</th><th>Date</th><th>Status</th><th style="text-align: center;">Action</th></tr>
+                    </thead>
+                    <tbody id="pList">
+                        <tr>
+                            <td><strong>Aarav Vora</strong><br><small style="color:#94a3b8">ID: MED-9921</small></td>
+                            <td>Neurology (Brain)</td>
+                            <td>2026-05-07</td>
+                            <td><span class="status-pill">Confirmed</span></td>
+                            <td style="text-align: center;"><button class="btn-del" onclick="deleteEntry(this)" style="color:var(--danger); border:none; background:none; cursor:pointer;"><i class="fas fa-circle-xmark"></i></button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- PHARMACY TAB -->
+        <div id="pharmacy" class="tab-section">
+            <div class="glass-panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2>Medical Inventory (50+ Medicines)</h2>
+                    <span class="badge badge-success">Live Stock Tracking</span>
+                </div>
+                <input type="text" id="medSearch" class="search-bar" placeholder="Search medicine name or category..." onkeyup="searchMedicine()">
+                <div style="max-height: 450px; overflow-y: auto; border-radius: 12px; border: 1px solid #f1f5f9;">
+                    <table>
+                        <thead><tr><th>Medicine Name</th><th>Category</th><th>Stock</th><th>Status</th></tr></thead>
+                        <tbody id="medicineList"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- SETTINGS TAB -->
+        <div id="settings" class="tab-section">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <div class="glass-panel">
+                    <h3><i class="fas fa-hospital"></i> Hospital Detail</h3>
+                    <div style="margin-top: 1rem; color: #64748b; font-size: 0.9rem;">
+                        <p><strong>Name:</strong> MediCore Multispeciality</p>
+                        <p><strong>Location:</strong> Vadodara, Gujarat</p>
+                        <p><strong>License:</strong> LIC-2026-YASH</p>
+                        <hr style="margin: 1rem 0; opacity: 0.1;">
+                        <p>Total Staff: 120 members</p>
+                    </div>
+                </div>
+                <div class="glass-panel">
+                    <h3><i class="fas fa-user-shield"></i> Profile: Yash Soni</h3>
+                    <div style="margin-top: 1rem;">
+                        <p><strong>Rank:</strong> Super Admin</p>
+                        <p><strong>Last Login:</strong> Today, 12:35 PM</p>
+                        <button class="btn-confirm" style="margin-top: 15px; width: auto; background: var(--sidebar);">Edit Profile Settings</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let totalPatients = 1248;
+        document.getElementById('pDate').valueAsDate = new Date();
+
+        // 1. Tab Switching
+        function showTab(evt, tabId) {
+            document.querySelectorAll('.tab-section').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            evt.currentTarget.classList.add('active');
+            document.getElementById('headerTitle').innerText = tabId.charAt(0).toUpperCase() + tabId.slice(1) + " Panel";
+        }
+
+        // 2. Patient Entry Logic (Counter Fixed)
+        document.getElementById('patientEntry').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('pName').value;
+            const dept = document.getElementById('pDept').value;
+            const date = document.getElementById('pDate').value;
+            const randomID = Math.floor(1000 + Math.random() * 9000);
+
+            const row = `<tr style="animation: fadeInUp 0.4s ease;"><td><strong>${name}</strong><br><small style="color:#94a3b8">ID: MED-${randomID}</small></td><td>${dept}</td><td>${date}</td><td><span class="status-pill">Confirmed</span></td><td style="text-align: center;"><button class="btn-del" onclick="deleteEntry(this)" style="color:var(--danger); border:none; background:none; cursor:pointer;"><i class="fas fa-circle-xmark"></i></button></td></tr>`;
+            document.getElementById('pList').insertAdjacentHTML('afterbegin', row);
+            
+            totalPatients++;
+            document.getElementById('totalCountDisplay').innerText = totalPatients.toLocaleString();
+            this.reset();
+            document.getElementById('pDate').valueAsDate = new Date();
+        });
+
+        // 3. Delete Logic (Counter Fixed)
+        function deleteEntry(btn) {
+            if(confirm("Remove this patient record?")) {
+                btn.parentElement.parentElement.remove();
+                totalPatients--;
+                document.getElementById('totalCountDisplay').innerText = totalPatients.toLocaleString();
+            }
+        }
+
+        // 4. Pharmacy Loader (50 Items)
+        const meds = ["Paracetamol", "Amoxicillin", "Ibuprofen", "Cetirizine", "Azithromycin", "Metformin", "Amlodipine", "Omeprazole", "Pantoprazole", "Lisinopril", "Atorvastatin", "Metoprolol", "Losartan", "Gabapentin", "Albuterol", "Sertraline", "Levothyroxine", "Furosemide", "Prednisone", "Clopidogrel", "Warfarin", "Ciprofloxacin", "Doxycycline", "Ranitidine", "Simvastatin", "Fluoxetine", "Lorazepam", "Tramadol", "Montelukast", "Escitalopram", "Rosuvastatin", "Bupropion", "Tamsulosin", "Duloxetine", "Venlafaxine", "Diclofenac", "Ceftriaxone", "Insulin Glargine", "Meloxicam", "Zolpidem", "Clonazepam", "Spironolactone", "Carvedilol", "Valsartan", "Atenolol", "Naproxen", "Diazepam", "Vitamin D3"];
+        const medList = document.getElementById('medicineList');
+        meds.forEach(m => {
+            const stock = Math.floor(Math.random() * 500) + 1;
+            const status = stock < 50 ? 'badge-danger' : (stock < 100 ? 'badge-warning' : 'badge-success');
+            const statusText = stock < 50 ? 'Critical' : (stock < 100 ? 'Low Stock' : 'Available');
+            medList.innerHTML += `<tr><td><strong>${m}</strong></td><td>General Medicine</td><td>${stock} Units</td><td><span class="badge ${status}">${statusText}</span></td></tr>`;
+        });
+
+        // 5. Search Logic
+        function searchMedicine() {
+            const input = document.getElementById('medSearch').value.toUpperCase();
+            const rows = medList.getElementsByTagName('tr');
+            for (let i = 0; i < rows.length; i++) {
+                rows[i].style.display = rows[i].innerText.toUpperCase().includes(input) ? "" : "none";
+            }
+        }
+    </script>
+</body>
+</html>
